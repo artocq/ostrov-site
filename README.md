@@ -1,3 +1,3 @@
-# Остров
+# heady
 
 Сайт для скачивания: https://artocq.github.io/ostrov-site/

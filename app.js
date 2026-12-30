@@ -27,6 +27,7 @@ function open(box, yes) {
   const isl = $('.isl', box), i = Number(box.dataset.now ?? 0), scene = $$('.scene', isl)[i];
   const shut = !yes && isPanel(scene);
   isl.classList.toggle('shut', shut);
+  isl.classList.remove('off');
   isl.dataset.scene = i;
   const { w, h } = shut ? REST : scene.dataset;
   Object.assign(isl.style, { width: `${w}em`, height: `${h}em` });
@@ -38,51 +39,153 @@ function show(box, i) {
   box.dataset.now = i;
   clearTimeout(box.later);
   for (const sel of ['.scene', '.cap', 'button[data-i]', '.dots i']) $$(sel, box).forEach((el, n) => el.classList.toggle('on', n === i));
-  open(box, i !== TIMER);
+  if (!$('.isl', box).classList.contains('off')) open(box, i !== TIMER);
 }
 
 // Как в приложении: навёл курсор — раскрылся, увёл — свернулся. На телефоне то же по нажатию.
 for (const isl of $$('.isl')) {
-  const box = isl.closest('.demo, .tour');
-  const later = (yes, ms) => { clearTimeout(box.later); box.later = setTimeout(() => open(box, yes), ms); };
+  const box = isl.closest('.tour');
+  const later = (yes, ms) => { if (isl.classList.contains('off')) return; clearTimeout(box.later); box.later = setTimeout(() => open(box, yes), ms); };
   isl.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { box.held = true; later(true, 60); } });
   isl.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { box.held = false; later(false, 450); } });
   isl.addEventListener('click', (e) => {
     if (matchMedia('(hover: none)').matches && !e.target.closest('button')) open(box, isl.classList.contains('shut'));
   });
-  // Первое впечатление: свёрнутый вырез сам раскрывается.
-  if (!calm) { open(box, false); later(true, 1100); }
 }
 
-// Первый экран листает сцены сам, пока его не тронут.
-const demo = $('.demo');
-if (demo) {
-  let auto = !calm, visible = false;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: .4 }).observe(demo);
-  const stop = () => { auto = false; };
-  demo.addEventListener('pointerdown', stop);
-  demo.addEventListener('keydown', stop);
-  const buttons = $$('button[data-i]', demo);
-  buttons.forEach((b) => { b.onclick = () => { stop(); show(demo, Number(b.dataset.i)); open(demo, true); }; });
-  setInterval(() => {
-    if (!auto || !visible || document.hidden || demo.held) return;
-    const next = (Number(demo.dataset.now ?? 0) + 1) % buttons.length;
-    show(demo, next);
-    const strip = $('.switch', demo), b = buttons[next];
-    strip.scrollTo({ left: b.offsetLeft - strip.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
-  }, 4800);
-}
-
-// Обзор: место прокрутки выбирает функцию, док прокручивает к ней.
+// Прокрутка ведёт один кадр: крышка открывается, экран просыпается, вырез раскрывается, дальше обзор по функциям.
 const tour = $('.tour');
 if (tour) {
-  const count = $$('.scene', tour).length;
-  const span = () => tour.offsetHeight - innerHeight;
-  const sync = () => show(tour, Math.max(0, Math.min(count - 1, Math.floor(-tour.getBoundingClientRect().top / span() * count))));
+  const N = LID.corners.length, OPEN = 1.7, TALL = 7.8;                 // в высотах экрана: открытие и вся секция
+  const pin = $('.pin', tour), hero = $('.hero', tour), rig = $('.rig', tour), canvas = $('canvas', rig);
+  const screen = $('.screen', rig), isl = $('.isl', rig), cap = $('.tourcap', tour), count = $$('.scene', tour).length;
+  const last = LID.corners[N - 1], share = last[2] - last[0];           // доля кадра под экраном, когда крышка открыта
+  const TOP = .037, BOTTOM = .937, CLOSED = .30;                        // верх и низ ноутбука в последнем кадре, верх закрытого
+  const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => v * v * (3 - 2 * v);
+
+  // Файлы кадров качаются от редких к частым. Распакованными держим только соседние с текущим:
+  // createImageBitmap распаковывает в фоне, и главному потоку остаётся нарисовать готовую картинку.
+  const files = [], ready = new Map(), busy = new Set(), size = innerWidth < 768 ? 's' : 'l', AHEAD = 36;
+  const queue = [...new Set([0, N - 1, ...[32, 16, 8, 4, 2, 1].flatMap((k) => Array.from({ length: Math.ceil(N / k) }, (_, i) => i * k))])];
+  let center = 0, drift = 1;
+  const unpack = () => {
+    for (const [i, bmp] of ready) if (i && Math.abs(i - center) > AHEAD + 8) { bmp.close(); ready.delete(i); }
+    for (let d = 0; d <= AHEAD && busy.size < 6; d++) for (const i of [center + d * drift, center - d * drift]) {
+      if (!files[i] || ready.has(i) || busy.has(i) || busy.size > 5) continue;
+      busy.add(i);
+      createImageBitmap(files[i]).then((bmp) => { ready.set(i, bmp); wake(); }, () => { files[i] = null; }).finally(() => { busy.delete(i); unpack(); });
+    }
+  };
+  const load = async () => {
+    for (let i; (i = queue.shift()) !== undefined;) {
+      try { const r = await fetch(`img/lid/${size}/${String(i).padStart(3, '0')}.webp`); if (r.ok) { files[i] = await r.blob(); unpack(); } } catch { /* кадр не пришёл: останется соседний */ }
+    }
+  };
+  const near = (i) => {
+    if (i !== center) { drift = Math.sign(i - center); center = i; unpack(); }
+    for (let d = 0; d < N; d++) { if (ready.has(i - d)) return i - d; if (ready.has(i + d)) return i + d; }
+    return -1;
+  };
+  if (size === 's') $$('canvas').forEach((c) => { c.width = 800; c.height = 600; });
+  const shade = new Image();
+  shade.onload = () => { drawn = shut = -1; wake(); };
+  shade.src = 'img/lid/shadow.webp';
+  const paint = (c, i) => { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); 
+    const [cols, w, h] = LID.shadow;                                    // тени всех кадров лежат сеткой в одной картинке
+    if (shade.naturalWidth) g.drawImage(shade, (i % cols) * w + .5, Math.floor(i / cols) * h + .5, w - 1, h - 1, 0, 0, c.width, c.height);
+    g.drawImage(ready.get(i), 0, 0, c.width, c.height);
+  };
+  for (let k = 0; k < 8; k++) load();
+
+  // Размеры: ноутбук вместе с подписью стоит по центру под шапкой.
+  let W, H, sw, sh, x, y0, y1, unit;
+  const layout = () => {
+    const vw = pin.clientWidth, vh = pin.clientHeight, bar = 62, capH = cap.offsetHeight + 22;
+    unit = tour.offsetHeight / TALL;
+    const body = (BOTTOM - TOP) * LID.h / LID.w / share;                 // высота ноутбука на единицу ширины экрана
+    sw = Math.round(Math.min(1056, vw - 28, (vh - bar - capH - 34) / body)); sh = Math.round(sw * 10.4 / 16);
+    W = sw / share; H = W * LID.h / LID.w; x = (vw - W) / 2;
+    const free = Math.max(0, vh - bar - capH - sw * body - 18);
+    y1 = bar + free / 2 - TOP * H + 6;
+    y0 = Math.min(hero.offsetHeight + 26, vh - 120) - CLOSED * H;
+    rig.style.width = `${W}px`;
+    screen.style.width = `${sw}px`;
+    cap.style.top = `${y1 + BOTTOM * H + 16}px`;
+    drawn = -1;
+  };
+
+  // Матрица, которая кладёт прямоугольник экрана на четыре угла крышки.
+  const fit = (q) => {
+    const [x0, y0, x1, y1, x2, y2, x3, y3] = q.map((v, i) => v * (i % 2 ? H : W));
+    const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+    const det = dx1 * dy2 - dx2 * dy1, g = (dx3 * dy2 - dx2 * dy3) / det, h = (dx1 * dy3 - dx3 * dy1) / det;
+    return `matrix3d(${(x1 - x0 + g * x1) / sw},${(y1 - y0 + g * y1) / sw},0,${g / sw},${(x3 - x0 + h * x3) / sh},${(y3 - y0 + h * y3) / sh},0,${h / sh},0,0,1,0,${x0},${y0},0,1)`;
+  };
+
+  // Вырез на выключенном экране маленький, как настоящий; на открытом сначала растут крылья, потом панель.
+  let live = null;
+  const setLive = (on) => {
+    if (on === live) return;
+    live = on;
+    clearTimeout(tour.later);
+    if (on) {
+      open(tour, false);
+      if (Number(tour.dataset.now) !== TIMER) tour.later = setTimeout(() => open(tour, true), calm ? 0 : 700);
+    } else {
+      isl.classList.add('off', 'shut');
+      Object.assign(isl.style, { width: '9.600em', height: '2.600em' });
+    }
+  };
+
+  // FILM: быстрее этого крышка не открывается, даже если перепрыгнуть сразу к обзору.
+  const FILM = 1500;
+  let p = -1, drawn = -1, shut = -1, raf = 0, then = 0;
+  const outro = $('.final canvas');
+  const step = (now) => {
+    raf = 0;
+    const dt = now - then > 100 ? 8 : now - then, goal = clamp(-tour.getBoundingClientRect().top / unit / OPEN);
+    then = now;
+    if (calm) p = Math.round(goal);
+    else if (p < 0) p = goal;
+    else {
+      const move = (goal - p) * (1 - Math.exp(-dt / 85));                  // одинаково на 60 и 120 Гц
+      p += Math.sign(move) * Math.min(Math.abs(move), dt / FILM);
+      if (Math.abs(goal - p) < .0008) p = goal;
+    }
+    const r = outro.getBoundingClientRect(), closing = r.top < innerHeight && r.bottom > 0;
+    const f = Math.round(clamp((p - .05) / .95) * (N - 1)), i = closing ? drawn : near(f);
+    const away = clamp(p / .2);
+    hero.style.opacity = 1 - away;
+    hero.style.visibility = away === 1 ? 'hidden' : '';
+    hero.style.transform = `translateY(${-70 * away}px)`;
+    rig.style.transform = `translate(${x}px, ${y0 + (y1 - y0) * ease(clamp(p / .55))}px)`;
+    if (i >= 0 && i !== drawn) {
+      paint(canvas, drawn = i);
+      screen.style.transform = i === N - 1 ? `translate(${last[0] * W}px, ${last[1] * H}px)` : fit(LID.corners[i]);
+      screen.style.opacity = clamp((i / (N - 1) - .56) / .16);
+    }
+    const opened = f === N - 1 && i === f;
+    screen.style.pointerEvents = opened ? '' : 'none';
+    cap.style.opacity = clamp((p - .93) / .07);
+    setLive(opened);
+    // В самом низу страницы крышка закрывается.
+    if (closing) {
+      const k = near(calm ? 0 : Math.round((1 - clamp((innerHeight * .95 - r.top) / (innerHeight * .62))) * N * .65));
+      if (k >= 0 && k !== shut) paint(outro, shut = k);
+    }
+    if (p !== goal && !calm) wake();
+  };
+  const wake = () => { raf ||= requestAnimationFrame(step); };
+
+  const top = () => tour.offsetTop + OPEN * unit, span = () => tour.offsetHeight - pin.clientHeight - OPEN * unit;
+  const sync = () => { show(tour, Math.max(0, Math.min(count - 1, Math.floor((scrollY - top()) / span() * count)))); wake(); };
   addEventListener('scroll', sync, { passive: true });
+  new ResizeObserver(() => { layout(); sync(); }).observe(pin);
+  layout();
+  setLive(false);
   sync();
-  const dock = $('.dock', tour), items = $$('button', dock);
-  items.forEach((b) => { b.onclick = () => scrollTo({ top: tour.offsetTop + span() * (Number(b.dataset.i) + .5) / count }); });
+  const dock = $('.dock', tour), items = $$('.app', dock);
+  $$('.pick button', tour).forEach((b) => { b.onclick = () => scrollTo({ top: top() + span() * (Number(b.dataset.i) + .5) / count }); });
   // Увеличение под курсором, как в macOS.
   if (!calm) {
     dock.addEventListener('pointermove', (e) => {
@@ -99,7 +202,7 @@ if (tour) {
 
 // Макет отвечает на нажатия.
 $$('[data-play]').forEach((b) => { b.onclick = () => b.closest('.isl').classList.toggle('paused'); });
-const songs = [['Тихая гавань', 'Quiet Harbour', 0], ['Ночной паром', 'Night Ferry', 150], ['Маяк', 'Lighthouse', 290]];
+const songs = [['Яблоневый сад', 'Apple Orchard', 0], ['Первая гроза', 'First Thunder', 150], ['Талая вода', 'Meltwater', 290]];
 let song = 0;
 $$('[data-skip]').forEach((b) => {
   b.onclick = () => {
