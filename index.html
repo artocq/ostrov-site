@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Остров: вырез MacBook, который что-то делает</title>
+<meta name="description" content="Бесплатное приложение для MacBook с вырезом: музыка, буфер обмена, файлы, таймеры и Claude Code.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='10' width='28' height='12' rx='6' fill='%23111114'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: dark; --bg:#0e0f13; --line:#272932; --text:#eceef3; --muted:#9a9fae; --accent:#6cc4e0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font: 1.0625rem/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; overflow-x: hidden; }
+  img { display: block; max-width: 100%; height: auto; }
+  .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; }
+  h1, h2, h3 { line-height: 1.1; letter-spacing: -.025em; }
+  h1 { font-size: clamp(2.25rem, 6vw, 4rem); max-width: 14ch; }
+  h2 { font-size: clamp(1.6rem, 3.5vw, 2.25rem); margin-bottom: 2rem; }
+  h3 { font-size: 1.3rem; margin-bottom: .5rem; }
+  p { max-width: 55ch; }
+  .muted { color: var(--muted); }
+
+  /* Фирменный элемент: вырез у верхнего края, который раскрывается как настоящий остров. */
+  .notch { position: relative; display: block; width: min(560px, 100%); margin: 0 auto; border: 0; background: none; cursor: pointer; }
+  .notch { filter: drop-shadow(0 0 1px #8b90a0); }
+  .notch img { width: 100%; clip-path: inset(0 33% 82% 33% round 0 0 14px 14px); }
+  .notch span { display: block; margin-top: -26%; padding-bottom: 1rem; color: var(--muted); font: inherit; font-size: .9rem; }
+  .notch:focus-visible img, .notch[aria-expanded="true"] img { clip-path: inset(0 0 0 0 round 0 0 40px 40px); }
+  .notch:focus-visible span, .notch[aria-expanded="true"] span { opacity: 0; }
+  @media (hover: hover) {
+    .notch img:hover { clip-path: inset(0 0 0 0 round 0 0 40px 40px); }
+    .notch img:hover + span { opacity: 0; }
+  }
+  .notch:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .notch img { transition: clip-path .45s cubic-bezier(.3, 1.25, .5, 1); }
+  }
+
+  header { padding: clamp(2rem, 6vw, 4rem) 0 clamp(3rem, 8vw, 6rem); }
+  header p { margin: 1.25rem 0 2rem; font-size: 1.2rem; }
+  .button { display: inline-flex; align-items: center; min-height: 52px; padding: 0 1.75rem; border-radius: 999px; background: var(--accent); color: #07141a; font-weight: 600; text-decoration: none; }
+  .button:active { transform: scale(.98); }
+  .req { margin-top: 1rem; font-size: .95rem; }
+
+  section { padding: clamp(2.5rem, 6vw, 5rem) 0; border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 2fr 3fr; gap: 3rem; align-items: center; margin-top: 3.5rem; }
+  .row:nth-of-type(even) { grid-template-columns: 3fr 2fr; }
+  .row:nth-of-type(even) div { order: 2; }
+  .row img { background: #000; border-radius: 0 0 28px 28px; }
+  .more { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 3rem; margin-top: 4rem; }
+  .more div { border-top: 1px solid var(--line); padding-top: 1.25rem; }
+  ol { list-style: none; counter-reset: step; max-width: 46rem; }
+  ol li { counter-increment: step; display: grid; grid-template-columns: 3rem 1fr; padding: 1.25rem 0; border-top: 1px solid var(--line); }
+  ol li::before { content: counter(step); color: var(--accent); font-size: 1.6rem; font-weight: 600; line-height: 1.2; }
+  a { color: var(--accent); }
+  .button { color: #07141a; }
+  footer { padding: 2rem 0 3rem; border-top: 1px solid var(--line); font-size: .95rem; }
+
+  @media (max-width: 767px) {
+    .row, .row:nth-of-type(even), .more { grid-template-columns: 1fr; gap: 1.25rem; }
+    .row:nth-of-type(even) div { order: 0; }
+  }
+</style>
+</head>
+<body>
+
+<button class="notch" type="button" aria-expanded="false">
+  <img src="img/home.png" width="1120" height="380" alt="Главная вкладка «Острова»: музыка, таймер и состояние Claude">
+  <span>Наведите на вырез или нажмите</span>
+</button>
+
+<header class="wrap">
+  <h1>Вырез MacBook, который что-то делает</h1>
+  <p>«Остров» раскрывается под курсором: музыка, буфер обмена, файлы, таймеры и Claude Code.</p>
+  <a class="button" href="Ostrov.dmg" download>Скачать для Mac</a>
+  <p class="req muted">Бесплатно, 2 МБ. Нужны macOS 26 или новее и MacBook с вырезом на чипе Apple. <a href="#install">Как открыть в первый раз</a></p>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>Что внутри</h2>
+    <div class="row">
+      <div><h3>Буфер обмена</h3><p class="muted">История копий с поиском и закреплением. Чистит ссылки от меток, делает QR-код, вставляет без форматирования.</p></div>
+      <img src="img/clipboard.png" width="1120" height="380" loading="lazy" alt="Вкладка «Буфер» с двумя копиями">
+    </div>
+    <div class="row">
+      <div><h3>Таймеры</h3><p class="muted">Отсчёт, секундомер, помодоро, напоминания о перерывах и режим «Не спать».</p></div>
+      <img src="img/timers.png" width="1120" height="380" loading="lazy" alt="Вкладка «Таймеры», секундомер">
+    </div>
+    <div class="row">
+      <div><h3>Система</h3><p class="muted">Процессор, память, сеть и VPN, диски, загрузки и батарея на одной вкладке.</p></div>
+      <img src="img/system.png" width="1120" height="380" loading="lazy" alt="Вкладка «Система» с монитором">
+    </div>
+    <div class="row">
+      <div><h3>Инструменты</h3><p class="muted">Запуск приложений, пипетка, эмодзи, зеркало, телесуфлёр и калькулятор.</p></div>
+      <img src="img/tools.png" width="1120" height="380" loading="lazy" alt="Вкладка «Инструменты», эмодзи">
+    </div>
+    <div class="more">
+      <div><h3>Полка для файлов</h3><p class="muted">Перетащите файл на вырез и заберите потом. AirDrop, ZIP, конвертация картинок, PDF. Исходные файлы не меняются.</p></div>
+      <div><h3>Claude Code</h3><p class="muted">Видно, работает он, ждёт или закончил. Разрешить или отклонить действие можно прямо в вырезе.</p></div>
+      <div><h3>Планировщик</h3><p class="muted">События календаря, напоминания, список дел и заметка.</p></div>
+      <div><h3>Ваши данные остаются на Mac</h3><p class="muted">Приложение само ничего не отправляет в интернет и не собирает статистику.</p></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Первый запуск</h2>
+    <ol role="list">
+      <li><p>Откройте <b>Ostrov.dmg</b> и перетащите «Ostrov» в папку Applications («Программы»). Запускайте его только оттуда.</p></li>
+      <li><p>Откройте приложение. macOS скажет, что не может его проверить. Нажмите «Готово».</p></li>
+      <li><p>Зайдите в «Системные настройки» → «Конфиденциальность и безопасность», внизу нажмите «Всё равно открыть» и подтвердите паролем.</p></li>
+      <li><p>Наведите курсор на вырез: остров раскроется. Значка в Dock и отдельного окна у приложения нет.</p></li>
+    </ol>
+    <p class="muted" style="margin-top:1.5rem">Для части функций macOS спросит разрешения: например, для истории буфера нужен доступ к буферу обмена, а для вставки без форматирования ещё и «Универсальный доступ». Claude Code подключается отдельно: правый щелчок по острову → «Подключить Claude Code».</p>
+    <p class="muted" style="margin-top:1rem">Так нужно сделать один раз: приложение бесплатное и не заверено Apple. Устанавливайте его, только если доверяете тому, кто дал вам эту ссылку.</p>
+  </section>
+</main>
+
+<footer class="wrap muted">
+  <p>Это ранняя версия: часть функций ещё мало проверена в работе. Закрыть приложение и открыть настройки можно правым щелчком по острову.</p>
+</footer>
+
+<script>
+  // На трекпаде хватает наведения; нажатие нужно для телефонов и клавиатуры.
+  const notch = document.querySelector('.notch');
+  notch.addEventListener('click', () =>
+    notch.setAttribute('aria-expanded', notch.getAttribute('aria-expanded') !== 'true'));
+</script>
+</body>
+</html>
