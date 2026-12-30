@@ -177,3 +177,29 @@ if ($('.hud')) {
 // Блоки мягко появляются при прокрутке.
 const seen = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: .15 });
 $$('.reveal').forEach((el) => seen.observe(el));
+
+// Нижние карточки живут, только пока видны: ссылка чистится, дела отмечаются, файлы меняют формат.
+if (!calm) {
+  const every = (el, ms, step) => {
+    if (!el) return;
+    const card = el.closest('article');
+    new IntersectionObserver(([e]) => card.classList.toggle('play', e.isIntersecting), { threshold: .4 }).observe(card);
+    if (step) setInterval(() => { if (!document.hidden && card.classList.contains('play')) step(); }, ms);
+  };
+  every($('.links-vis'));
+  const todo = $$('.todo li'), start = todo.filter((li) => li.classList.contains('done')).length;
+  let rest = 0;
+  every($('.todo'), 1300, () => {
+    const next = todo.find((li) => !li.classList.contains('done'));
+    if (next) next.classList.add('done');
+    else if (++rest > 1) { rest = 0; todo.forEach((li, i) => li.classList.toggle('done', i < start)); }
+  });
+  const docs = $$('[data-turn]');
+  let turn = 0;
+  every($('.fan'), 1500, () => {
+    const doc = docs[turn++ % docs.length], [a, ca, b, cb] = doc.dataset.turn.split(' ');
+    const label = $('i', doc), back = label.textContent === b;
+    doc.animate({ scale: ['1', '0 1.06', '1'] }, { duration: 520, easing: 'ease-in-out' });
+    setTimeout(() => { label.textContent = back ? a : b; doc.classList.replace(back ? cb : ca, back ? ca : cb); }, 260);
+  });
+}

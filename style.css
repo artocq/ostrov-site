@@ -182,6 +182,9 @@ ol { list-style: none; counter-reset: n; } ol li { counter-increment: n; positio
   .isl[data-scene="4"]:not(.shut) .fly { display: block; animation: fly 1.500s .5s cubic-bezier(.4, 0, .2, 1) both; } .isl:not(.shut) .on .drop { animation: rise .55s .26s backwards, glow .7s 1.700s; } .isl:not(.shut) .on .file:last-child { animation: pop .7s 1.950s var(--spring) backwards; }
   .isl:not(.shut) .on .meter .line i { animation: fill 1s .35s cubic-bezier(.2, .8, .2, 1) backwards; transform-origin: left; }
   .isl:not(.shut) .on .emoji span { animation: pop .5s var(--spring) backwards; } .isl:not(.shut) .on .emoji span:nth-child(1) { animation-delay: 0.30s; } .isl:not(.shut) .on .emoji span:nth-child(2) { animation-delay: 0.35s; } .isl:not(.shut) .on .emoji span:nth-child(3) { animation-delay: 0.40s; } .isl:not(.shut) .on .emoji span:nth-child(4) { animation-delay: 0.45s; } .isl:not(.shut) .on .emoji span:nth-child(5) { animation-delay: 0.50s; } .isl:not(.shut) .on .emoji span:nth-child(6) { animation-delay: 0.55s; } .isl:not(.shut) .on .emoji span:nth-child(7) { animation-delay: 0.60s; } .isl:not(.shut) .on .emoji span:nth-child(8) { animation-delay: 0.65s; } .isl:not(.shut) .on .emoji span:nth-child(9) { animation-delay: 0.70s; } .isl:not(.shut) .on .emoji span:nth-child(10) { animation-delay: 0.75s; }
+  .play .url s { animation: strip 7s infinite both; } .play .url s:nth-of-type(2) { animation-delay: .35s; } .play .url s:nth-of-type(3) { animation-delay: .7s; }
+  .play .links-vis .arrow { animation: point 7s .7s infinite both; } .play .url.ok { animation: clean 7s .7s infinite both; }
+  .todo li { transition: color .3s; } .todo .ic { transition: opacity .2s, scale .45s var(--spring); } .todo li:not(.done) .ic { scale: .3; }
   .caret { animation: blink 1.100s steps(1) infinite; }
   .meter .line i { transition: width .9s; }
   .dock button { transition: width .12s ease-out, height .12s ease-out; } .tip { transition: opacity .15s; } .dots i { transition: background .3s; }
@@ -189,6 +192,9 @@ ol { list-style: none; counter-reset: n; } ol li { counter-increment: n; positio
   @supports (animation-timeline: view()) { .tilt .mac { transform-origin: 50% 100%; animation: flat linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; } }
 }
 @keyframes beat { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+@keyframes strip { 0%, 16% { opacity: .75; filter: none; } 20% { opacity: .3; filter: blur(4px); } 25%, 92% { opacity: .2; filter: none; } 100% { opacity: .75; filter: none; } }
+@keyframes point { 0%, 18% { opacity: .3; transform: none; } 25% { opacity: 1; transform: translateX(.35rem); } 32%, 100% { opacity: 1; transform: none; } }
+@keyframes clean { 0%, 24% { opacity: 0; transform: translateY(-.7rem) scale(.96); } 31%, 84% { opacity: 1; transform: none; } 91%, 100% { opacity: 0; transform: none; } }
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes spin { to { transform: rotate(1turn); } }
 @keyframes rise { from { opacity: 0; transform: translateY(.9em); } }
