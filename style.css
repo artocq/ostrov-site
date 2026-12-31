@@ -116,7 +116,7 @@ h3 { font-size: 1.1rem; letter-spacing: -.01em; }
 .rounds { flex: 1; flex-direction: column; justify-content: center; gap: .6em; } .pips { display: flex; gap: .45em; } .pips i { width: .7em; height: .7em; border-radius: 50%; background: #ffa93d33; } .pips i:first-child { background: #ffa93d; } .rounds button { width: 100%; height: 2.100em; border-radius: .7em; background: #ffa45c; color: #241001; font-weight: 600; }
 .fly { display: none; position: absolute; top: 6.600em; right: 4.600em; } .fly .doc { margin: 0; } .cur { position: absolute; width: 1.700em; left: 2.200em; top: 2.800em; }
 .busy .blob .ic { animation: spin 1.600s linear infinite; }
-.body:has(.seg) { flex-direction: column; } .seg { display: flex; background: #ffffff14; border-radius: .7em; padding: .15em; font-size: .92em; } .seg > span { flex: 1; text-align: center; padding: .25em 0; border-radius: .6em; color: #ffffffa8; } .seg .on { background: #ffffff30; color: #fff; } .emoji { flex: 1; display: flex; align-items: center; justify-content: center; gap: .5em; font-size: 1.750em; }
+
 
 /* Док: настоящие значки приложений, увеличиваются под курсором */
 .tile { display: grid; place-items: center; border-radius: 24%; color: #fff; background: linear-gradient(180deg, var(--c), var(--d)); box-shadow: inset 0 1px 0 #ffffff80, 0 2px 5px #0005; } .tile .ic { width: 56%; height: 56%; }
@@ -178,7 +178,7 @@ ol { list-style: none; counter-reset: n; } ol li { counter-increment: n; positio
   .isl:not(.shut) .on .clipx:first-child { animation: drop-in .7s .75s var(--spring) backwards; } .isl:not(.shut) .on .clipx:not(:first-child) { animation: shove .6s .65s cubic-bezier(.2, .8, .2, 1) backwards; }
   .isl[data-scene="4"]:not(.shut) .fly { display: block; animation: fly 1.500s .5s cubic-bezier(.4, 0, .2, 1) both; } .isl:not(.shut) .on .drop { animation: rise .55s .26s backwards, glow .7s 1.700s; } .isl:not(.shut) .on .file:last-child { animation: pop .7s 1.950s var(--spring) backwards; }
   .isl:not(.shut) .on .meter .line i { animation: fill 1s .35s cubic-bezier(.2, .8, .2, 1) backwards; transform-origin: left; }
-  .isl:not(.shut) .on .emoji span { animation: pop .5s var(--spring) backwards; } .isl:not(.shut) .on .emoji span:nth-child(1) { animation-delay: 0.30s; } .isl:not(.shut) .on .emoji span:nth-child(2) { animation-delay: 0.35s; } .isl:not(.shut) .on .emoji span:nth-child(3) { animation-delay: 0.40s; } .isl:not(.shut) .on .emoji span:nth-child(4) { animation-delay: 0.45s; } .isl:not(.shut) .on .emoji span:nth-child(5) { animation-delay: 0.50s; } .isl:not(.shut) .on .emoji span:nth-child(6) { animation-delay: 0.55s; } .isl:not(.shut) .on .emoji span:nth-child(7) { animation-delay: 0.60s; } .isl:not(.shut) .on .emoji span:nth-child(8) { animation-delay: 0.65s; } .isl:not(.shut) .on .emoji span:nth-child(9) { animation-delay: 0.70s; } .isl:not(.shut) .on .emoji span:nth-child(10) { animation-delay: 0.75s; }
+
   .play .url s { animation: strip 7s infinite both; } .play .url s:nth-of-type(2) { animation-delay: .35s; } .play .url s:nth-of-type(3) { animation-delay: .7s; }
   .play .links-vis .arrow { animation: point 7s .7s infinite both; } .play .url.ok { animation: clean 7s .7s infinite both; }
   .todo li { transition: color .3s; } .todo .ic { transition: opacity .2s, scale .45s var(--spring); } .todo li:not(.done) .ic { scale: .3; }
