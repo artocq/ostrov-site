@@ -139,7 +139,7 @@ if (tour) {
 
   // FILM: быстрее этого крышка не открывается, даже если перепрыгнуть сразу к обзору.
   const FILM = 1500;
-  let p = -1, drawn = -1, shut = -1, raf = 0, then = 0;
+  let p = -1, drawn = -1, shut = -1, lid = 0, raf = 0, then = 0;
   const outro = $('.final canvas');
   const step = (now) => {
     raf = 0;
@@ -169,11 +169,14 @@ if (tour) {
     cap.style.opacity = clamp((p - .93) / .07);
     setLive(opened);
     // В самом низу страницы крышка закрывается.
+    const aim = calm ? 0 : (1 - clamp((innerHeight * .95 - r.top) / (innerHeight * .62))) * N * .65;
+    lid = closing && !calm ? lid + (aim - lid) * (1 - Math.exp(-dt / 140)) : aim;
+    if (Math.abs(aim - lid) < .5) lid = aim;
     if (closing) {
-      const k = near(calm ? 0 : Math.round((1 - clamp((innerHeight * .95 - r.top) / (innerHeight * .62))) * N * .65));
+      const k = near(Math.round(lid));
       if (k >= 0 && k !== shut) paint(outro, shut = k);
     }
-    if (p !== goal && !calm) wake();
+    if ((p !== goal || lid !== aim) && !calm) wake();
   };
   const wake = () => { raf ||= requestAnimationFrame(step); };
 
@@ -275,6 +278,32 @@ if ($('.hud')) {
     vol += Math.sign(goals[goal] - vol) * 4;
     paint();
   }, 130);
+}
+
+// Заголовки режутся на слова: каждое появляется чуть позже соседа.
+if (!calm) $$('.words h2 > span').forEach((el) => {
+  el.innerHTML = el.textContent.split(' ').map((w, i) => `<i style="--i:${i}">${w}</i>`).join(' ');
+});
+
+// Нижние карточки складываются стопкой: чем сильнее следующие накрыли карточку, тем она меньше и темнее.
+const stack = $$('.bento article');
+if (stack.length && !calm) {
+  stack.forEach((el, i) => el.style.setProperty('--n', i));
+  let queued = 0;
+  const press = () => {
+    queued = 0;
+    const tops = stack.map((el) => el.getBoundingClientRect().top);
+    stack.forEach((el, i) => {
+      let depth = 0;
+      for (let k = i + 1; k < stack.length; k++) depth += Math.max(0, Math.min(1, (tops[i] + el.offsetHeight - tops[k]) / el.offsetHeight));
+      el.style.setProperty('--s', 1 - depth * .035);
+      el.style.setProperty('--d', 1 - depth * .07);
+    });
+  };
+  const ask = () => { queued ||= requestAnimationFrame(press); };
+  addEventListener('scroll', ask, { passive: true });
+  addEventListener('resize', ask);
+  press();
 }
 
 // Блоки мягко появляются при прокрутке.

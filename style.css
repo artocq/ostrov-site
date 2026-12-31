@@ -137,13 +137,13 @@ h3 { font-size: 1.1rem; letter-spacing: -.01em; }
 .dots { display: flex; gap: 4px; } .dots i { flex: 1; height: 3px; border-radius: 9px; background: var(--track); } .dots .on { background: var(--text); }
 
 /* Карточки */
-.more { max-width: 68rem; margin: 0 auto; padding: 6rem 1.25rem 0; } .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.100rem; margin-top: 2.500rem; }
-.bento article { display: flex; flex-direction: column; background: var(--card); border-radius: 26px; padding: 1.600rem; box-shadow: 0 0 0 1px var(--line), 0 20px 40px -30px #0004; } .bento .wide { grid-column: span 2; } .bento p { color: var(--muted); font-size: .95rem; margin-top: .2rem; }
-.vis { flex: 1; min-height: 12rem; display: flex; align-items: center; justify-content: center; margin-bottom: 1.400rem; }
+.more { max-width: 58rem; margin: 0 auto; padding: 6rem 1.25rem 0; } .bento { display: flex; flex-direction: column; gap: 1.500rem; margin-top: 2.500rem; }
+.bento article { display: grid; grid-template-columns: 1.300fr 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: 2rem; min-height: 23rem; transform-origin: 50% 0; background: var(--card); border-radius: 26px; padding: 1.600rem; box-shadow: 0 0 0 1px var(--line), 0 20px 40px -30px #0004; } .bento p { color: var(--muted); font-size: .95rem; margin-top: .2rem; }
+.vis { grid-row: 1 / -1; min-width: 0; min-height: 12rem; display: flex; align-items: center; justify-content: center; } .bento h3 { grid-area: 2 / 2; font-size: 1.700rem; line-height: 1.2; letter-spacing: -.025em; } .bento h3 + p { grid-area: 3 / 2; }
 .links-vis { flex-direction: column; gap: .9rem; } .url { max-width: 100%; padding: .65rem 1.100rem; border-radius: 13px; background: var(--track); font: .88rem ui-monospace, Menlo, monospace; overflow-wrap: anywhere; } .url s { color: #e5533d; opacity: .75; } .url.ok { display: flex; gap: .5rem; align-items: center; background: #1ea64b1c; } .url.ok .ic { color: #1ea64b; } .arrow { color: var(--muted); rotate: 90deg; }
 .todo { list-style: none; width: 100%; } .todo li { display: flex; gap: .7rem; align-items: center; padding: .5rem 0; font-size: .95rem; } .todo li + li { border-top: 1px solid var(--line); } .todo li > span:first-child { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.500px var(--muted); } .todo .ic { width: 14px; height: 14px; opacity: 0; } .todo .done { color: var(--muted); } .todo .done > span:first-child { background: linear-gradient(#ff7d6b, #e5352b); box-shadow: none; color: #fff; } .todo .done .ic { opacity: 1; }
 .fan .doc { font-size: 1.700rem; margin: 0 -.1em; transition: transform .4s var(--spring); } .fan .doc i { font-size: .5em; } .fan .doc:nth-child(1) { transform: rotate(-12deg) translateY(.3em); } .fan .doc:nth-child(2) { z-index: 1; } .fan .doc:nth-child(3) { transform: rotate(12deg) translateY(.3em); } article:hover .fan .doc:nth-child(1) { transform: rotate(-18deg) translate(-.5em, .3em); } article:hover .fan .doc:nth-child(3) { transform: rotate(18deg) translate(.5em, .3em); }
-.bento .sea { justify-content: flex-end; min-height: 20rem; color: #fff; background: var(--wall); } .sea p { color: #ffffffd0; } .glass { margin-bottom: auto; color: #fff; background: #ffffff2b; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px #ffffff40; }
+.bento .sea { display: flex; flex-direction: column; justify-content: flex-end; color: #fff; background: linear-gradient(#0000 45%, #000c), var(--wall); } .sea p { color: #ffffffd0; } .glass { margin-bottom: auto; color: #fff; background: #ffffff2b; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px #ffffff40; }
 .final { text-align: center; padding: 7rem 1.25rem 6rem; } .final canvas { display: block; width: min(38rem, 100%); margin: -2rem auto -4.500rem; } .get img { filter: drop-shadow(0 18px 26px #00000047); } .final h2 { margin-top: 1.500rem; }
 footer { display: flex; align-items: center; justify-content: center; gap: .8rem; color: var(--muted); font-size: .82rem; padding: 2rem 1.25rem 2.500rem; border-top: 1px solid var(--line); }
 
@@ -163,7 +163,7 @@ ol { list-style: none; counter-reset: n; } ol li { counter-increment: n; positio
 @media (max-width: 767px) {
   .links, .badge b, .badge i { display: none; }
   .stats { grid-template-columns: 1fr 1fr; gap: 1.500rem 0; } .stats div:nth-child(3) { border: 0; }
-  .bento { grid-template-columns: 1fr; } .bento .wide { grid-column: auto; } .req { grid-template-columns: 1fr; }
+  .bento article { display: flex; flex-direction: column; } .vis { flex: 1; margin-bottom: 1.400rem; } .req { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .isl { transition: width .75s var(--spring), height .75s var(--spring); }
@@ -186,6 +186,17 @@ ol { list-style: none; counter-reset: n; } ol li { counter-increment: n; positio
   .meter .line i { transition: width .9s; }
   .app { transition: width .12s ease-out, height .12s ease-out; } .tip { transition: opacity .15s; } .dots i { transition: background .3s; }
   .js .reveal { opacity: 0; translate: 0 26px; transition: opacity .8s, translate .8s cubic-bezier(.2, .8, .2, 1); } .js .reveal.in { opacity: 1; translate: none; }
+  /* заголовки проступают по словам */
+  .js .words.reveal { opacity: 1; translate: none; } .words h2 i { display: inline-block; font-style: normal; opacity: 0; translate: 0 .5em; filter: blur(8px); transition: opacity .6s, filter .6s, translate .7s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--i) * 80ms); } .words.in h2 i { opacity: 1; translate: none; filter: none; }
+  .js .words > :not(h2) { opacity: 0; translate: 0 14px; transition: opacity .7s .35s, translate .7s .35s cubic-bezier(.2, .8, .2, 1); } .js .words.in > :not(h2) { opacity: 1; translate: none; }
+  /* сцены в карточках собираются, когда карточка появляется */
+  .js .todo li { transition: color .3s, opacity .5s, translate .6s var(--spring); } .js .reveal:not(.in) .todo li { opacity: 0; translate: -1.500rem 0; } .todo li:nth-child(2) { transition-delay: 0s, .12s, .12s; } .todo li:nth-child(3) { transition-delay: 0s, .24s, .24s; } .todo li:nth-child(4) { transition-delay: 0s, .36s, .36s; }
+  .js .reveal:not(.in) .fan .doc { transform: none; } .fan .doc { transition: transform .8s var(--spring); }
+}
+/* Карточки складываются стопкой; --s и --d ставит прокрутка */
+@media (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+  .js .bento article { position: sticky; top: calc(76px + var(--n) * 14px); margin-bottom: calc((3 - var(--n)) * 14px); scale: var(--s, 1); filter: brightness(var(--d, 1)); }
+  .js .bento::after { content: ''; height: 12vh; }
 }
 @keyframes beat { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
 @keyframes strip { 0%, 16% { opacity: .75; filter: none; } 20% { opacity: .3; filter: blur(4px); } 25%, 92% { opacity: .2; filter: none; } 100% { opacity: .75; filter: none; } }
