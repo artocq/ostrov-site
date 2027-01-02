@@ -56,12 +56,36 @@ for (const isl of $$('.isl')) {
 // Прокрутка ведёт один кадр: крышка открывается, экран просыпается, вырез раскрывается, дальше обзор по функциям.
 const tour = $('.tour');
 if (tour) {
-  const N = LID.corners.length, OPEN = 1.7, TALL = 7.8;                 // в высотах экрана: открытие и вся секция
+  // На широком экране перед обзором ноутбук отъезжает и под ним печатаются преимущества; иначе они обычным блоком ниже.
+  const story = !calm && matchMedia('(min-width: 768px) and (min-height: 600px)').matches;
+  const N = LID.corners.length, OPEN = story ? 2.4 : 1.7, TALL = story ? 8.5 : 7.8;  // в высотах экрана: до обзора и вся секция
   const pin = $('.pin', tour), hero = $('.hero', tour), rig = $('.rig', tour), canvas = $('canvas', rig);
   const screen = $('.screen', rig), isl = $('.isl', rig), cap = $('.tourcap', tour), count = $$('.scene', tour).length;
   const last = LID.corners[N - 1], share = last[2] - last[0];           // доля кадра под экраном, когда крышка открыта
   const TOP = .037, BOTTOM = .937, CLOSED = .30;                        // верх и низ ноутбука в последнем кадре, верх закрытого
   const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => v * v * (3 - 2 * v);
+
+  const adv = $('.adv'), facts = $$('.adv dl div');
+  let letters = [];
+  if (story) {
+    tour.classList.add('story');
+    pin.append(adv);
+    $$('h2 > span', adv).forEach((el) => { el.innerHTML = el.textContent.replace(/\S+/g, (w) => `<b style="font:inherit;white-space:nowrap">${[...w].map((c) => `<i>${c}</i>`).join('')}</b>`); });
+    letters = $$('h2 > span', adv).map((el) => $$('i', el));
+  }
+  // Ход сцены s в высотах экрана: отъезд, печать заголовка, факты по очереди, возврат к полному размеру.
+  const write = (s) => {
+    const out = 1 - clamp((s - 1.75) / .25);
+    adv.style.opacity = out;
+    adv.style.visibility = s > .3 && out > 0 ? 'visible' : 'hidden';
+    const typed = clamp((s - .4) / .55);
+    letters.forEach((row) => row.forEach((c, n) => { c.style.opacity = n < typed * row.length ? 1 : 0; }));
+    facts.forEach((el, n) => {
+      const v = ease(clamp((s - .85 - n * .14) / .25));
+      el.style.opacity = v;
+      el.style.transform = `translateY(${(1 - v) * 16}px)`;
+    });
+  };
 
   // Файлы кадров качаются от редких к частым. Распакованными держим только соседние с текущим:
   // createImageBitmap распаковывает в фоне, и главному потоку остаётся нарисовать готовую картинку.
@@ -98,7 +122,7 @@ if (tour) {
   for (let k = 0; k < 8; k++) load();
 
   // Размеры: ноутбук вместе с подписью стоит по центру под шапкой.
-  let W, H, sw, sh, x, y0, y1, unit;
+  let W, H, sw, sh, x, y0, y1, ys = 0, small = 1, unit;
   const layout = () => {
     const vw = pin.clientWidth, vh = pin.clientHeight, bar = 62, capH = cap.offsetHeight + 22;
     unit = tour.offsetHeight / TALL;
@@ -109,6 +133,14 @@ if (tour) {
     y1 = bar + free / 2 - TOP * H + 6;
     y0 = Math.min(hero.offsetHeight + 26, vh - 120) - CLOSED * H;
     rig.style.width = `${W}px`;
+    rig.style.transformOrigin = `${W / 2}px ${TOP * H}px`;
+    if (story) {
+      const tall = adv.offsetHeight;
+      small = Math.max(.25, Math.min(.62, (vh - bar - tall - 48) / (sw * body)));
+      const gap = Math.max(0, vh - bar - tall - sw * body * small - 24) / 2;
+      ys = bar + gap - TOP * H;
+      adv.style.top = `${bar + gap + sw * body * small + 24}px`;
+    }
     screen.style.width = `${sw}px`;
     cap.style.top = `${y1 + BOTTOM * H + 16}px`;
     drawn = -1;
@@ -153,20 +185,23 @@ if (tour) {
       if (Math.abs(goal - p) < .0008) p = goal;
     }
     const r = outro.getBoundingClientRect(), closing = r.top < innerHeight && r.bottom > 0;
-    const f = Math.round(clamp((p - .05) / .95) * (N - 1)), i = closing ? drawn : near(f);
-    const away = clamp(p / .2);
+    const s = p * OPEN, f = Math.round(clamp((s - .085) / (story ? 1 : 1.615)) * (N - 1)), i = closing ? drawn : near(f);
+    const away = clamp(s / .34);
     hero.style.opacity = 1 - away;
     hero.style.visibility = away === 1 ? 'hidden' : '';
     hero.style.transform = `translateY(${-70 * away}px)`;
-    rig.style.transform = `translate(${x}px, ${y0 + (y1 - y0) * ease(clamp(p / .55))}px)`;
+    const far = story ? ease(clamp(s / .75)) * (1 - ease(clamp((s - 1.8) / .5))) : 0;
+    const y = y0 + (y1 - y0) * ease(clamp(s / .935));
+    rig.style.transform = `translate(${x}px, ${y + (ys - y) * far}px) scale(${1 - (1 - small) * far})`;
+    if (story) write(s);
     if (i >= 0 && i !== drawn) {
       paint(canvas, drawn = i);
       screen.style.transform = i === N - 1 ? `translate(${last[0] * W}px, ${last[1] * H}px)` : fit(LID.corners[i]);
       screen.style.opacity = clamp((i / (N - 1) - .56) / .16);
     }
-    const opened = f === N - 1 && i === f;
+    const opened = f === N - 1 && i === f && (!story || s > 2.25);
     screen.style.pointerEvents = opened ? '' : 'none';
-    cap.style.opacity = clamp((p - .93) / .07);
+    cap.style.opacity = clamp((s - OPEN + .12) / .12);
     setLive(opened);
     // В самом низу страницы крышка закрывается.
     const aim = calm ? 0 : (1 - clamp((innerHeight * .95 - r.top) / (innerHeight * .62))) * N * .65;
